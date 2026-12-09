@@ -1,0 +1,85 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The first admitted width is two, whose doubled transverse bonds are documented in §VI.A. Both odd and even widths at least two are admitted.",
+      "clause": "width",
+      "conclusion": "The eigenvector assertion is proved separately at each admissible L. The witness may depend on the width because its state module does.",
+      "definitions": "The paper’s transverse width L_y counts sites of a slice. Fin L in Lean represents those sites, with a shift from one-based to zero-based indexing.",
+      "dependencies": "The bound supplies NeZero L used by Fin.ofNat and the native module. The local arithmetic proof of that instance introduces no additional hypothesis.",
+      "hypotheses": "The introduction to §V sets L_y ≥ 2. The hypothesis hL supplies that bound, and the derived NeZero instance allows cyclic indexing.",
+      "nonvacuity": "Width two satisfies the hypothesis and already has three degree-one basis states in Eq. (2.16), so the domain has a concrete instance.",
+      "quantifiers": "The phrase “all the toroidal square-lattice strips” quantifies across widths. The binder ranges over every natural L with a proof of 2 ≤ L.",
+      "scope_and_credit": "Chang and Shrock posed the universal square-strip conjecture after Eq. (5.18). The distinct honeycomb conjecture uses the even-width convention.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The polynomial statement is defined at v = 0 as well. The expression x = 1 + q/v describes the fraction-field change of variables in Eq. (1.12).",
+      "clause": "coefficients",
+      "conclusion": "The equation lives in the polynomial state module, with multiplication by the polynomial scalar v^(L−1)(v+q). The Tutte formula gives its normalization.",
+      "definitions": "MvPolynomial (Fin 2) ℤ names the polynomial ring in two variables over the integers. The two coordinate generators X 0 and X 1 represent q and v.",
+      "dependencies": "Mathlib supplies the multivariate polynomial ring, its generators and the associated module operations. No field localization is needed for the Potts equation.",
+      "hypotheses": "Eq. (1.10) supplies the independent polynomial variables q and v for the generic Potts model. The target uses this unspecialized form.",
+      "nonvacuity": "The coefficient ring has 1 distinct from 0, and the finitely supported state module therefore has nonzero basis vectors.",
+      "quantifiers": "The width is universally quantified, and the two Potts parameters remain formal in one coefficient ring throughout that universal assertion.",
+      "scope_and_credit": "The polynomial formulation keeps the generic variables of Chang and Shrock. The use of MvPolynomial is the Lean encoding of that formulation.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At L = 2 the two labelled singleton arrangements and the one marked pair give the three states of Eq. (2.16). The pair is one diagram even though its two bonds both appear in H.",
+      "clause": "labelled-basis",
+      "conclusion": "Native and its subtype retain the two diagram families. Space is the free coefficient module on those diagrams via finitely supported functions.",
+      "definitions": "With L−1 marked components there is one spare site. It is an unmarked singleton or lies in a marked double block. The source degree count and examples specify adjacent double blocks.",
+      "dependencies": "Adjacent uses the cyclic successor in either direction. State and Finsupp preserve distinct labelled diagrams as distinct module generators.",
+      "hypotheses": "The sites of the marked pair must be distinct and cyclically adjacent. The initial permutation gives each nonzero label a unique site and uses zero for the unmarked singleton.",
+      "nonvacuity": "The identity permutation gives a native singleton diagram at every admitted width. Its unit basis vector is available in the free module.",
+      "quantifiers": "The definition enumerates the allowed slice diagrams for every admitted L. The permutation parameter ranges over all assignments of the bridge labels.",
+      "scope_and_credit": "The diagram interpretation comes from Chang and Shrock’s labelled partitions in §II, including all arrangements of the black circles.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An adjacent pair across the seam uses the same join rule. At width two, both transverse factors use the same symmetric merge on the single possible marked pair.",
+      "clause": "join-and-detach",
+      "conclusion": "Closing the unmarked singleton yields q times the original basis state. Detaching from a marked double block creates a new unmarked singleton.",
+      "definitions": "A join fixes a state when the two sites already share a block and attaches the unmarked singleton to a marked block when applicable. Detach retains the second site’s mark in a marked pair.",
+      "dependencies": "The maps use Finsupp.linearCombination for linear extension and ket for the projection to the admissible basis if a diagram leaves the block.",
+      "hypotheses": "Operations are taken in the fixed degree L−1 block. Losing a mark or joining distinct marked blocks leaves that degree and contributes zero.",
+      "nonvacuity": "On an all-singleton state the detach at the designated unmarked site multiplies its basis vector by the formal generator q, a nonzero polynomial.",
+      "quantifiers": "Join and detach are specified on each admissible basis state and extended linearly to every vector. The transfer uses cyclically adjacent joins and one detach at each site.",
+      "scope_and_credit": "These are the degree-L−1 actions of the join and detach operators from the paper’s §II transfer construction. The coefficient belongs to that native block.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At L = 2, Fin.ofNat sends the successors of sites zero and one to one and zero respectively. The list retains both factors for the two parallel transverse edges.",
+      "clause": "transfer",
+      "conclusion": "The endomorphism transfer realizes T = VH from Eq. (2.35), using the square-lattice factors of Eq. (2.34) at fixed degree L−1.",
+      "definitions": "Horizontal uses identity plus v times join. Vertical uses v times identity plus detach. The product vertical times horizontal acts by first applying H and then V.",
+      "dependencies": "List.ofFn and its ordered product implement the displayed finite products. Endomorphism multiplication implements composition in the order specified by VH.",
+      "hypotheses": "The square toroidal transverse condition makes the last successor wrap to the first site. The coefficient of every transverse bond in its factor is v.",
+      "nonvacuity": "At L = 2 both lists have two entries and act on the three-state degree-one module of Eq. (6.2), so even the smallest transfer is defined on a nonzero space.",
+      "quantifiers": "Both products range once over the L sites at each admitted width. The horizontal factor for site i uses the bond from i to its cyclic successor.",
+      "scope_and_credit": "The cyclic square product belongs to Chang and Shrock’s Eqs. (2.34)–(2.35). The distinct honeycomb operator uses two longitudinal layers per period.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The first line of Eq. (5.21) applies at width two. The width-two exception stated on its second line belongs to the different y eigenvalue.",
+      "clause": "eigenvalue",
+      "conclusion": "Eq. (1.16) with p = 1 gives v^L x = v^(L−1)(v+q); Eq. (5.21) first line gives that polynomial. Lean states the positive eigenvector assertion.",
+      "definitions": "The left hand side applies the native degree-L−1 square transfer to w. The right hand side scales w by the Potts form of the paper’s x eigenvalue.",
+      "dependencies": "The definition uses only the state module, transfer and the two formal variables. The pinned TrureTuring square declaration supplies the corresponding proof separately.",
+      "hypotheses": "The only numerical premise is 2 ≤ L. The coefficient ring and all labelled states are fixed by the preceding definitions.",
+      "nonvacuity": "The explicit condition w ≠ 0 excludes a trivial solution of the linear identity. Over the fraction field a nonzero eigenvector can be cleared of denominators to obtain the polynomial formulation.",
+      "quantifiers": "For every admissible L the formula requires existence of at least one w in that width’s state module, subject to the conjunction of nonzeroness and the eigenvector equation.",
+      "scope_and_credit": "Chang and Shrock are credited for the calculation and the universal conjecture in 2005. The separate all-width Lean proof is attributed to TrureTuring.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "04f968b8ec56ede573f6e571c53baf13d65b80112e8e26f1c4e8a317e079fd97",
+  "repository": "lean4human/L4H-20261209-165002-E332-ChangShrockToroidalSquare",
+  "reviewer_operation": "site-review-QdGBt00Dc_O-ZOwO0d6ENS42Xloybr_4cBpfkI9yPXw",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The six anchored clauses cover the universal width bound of §V, the independent Potts parameters, both types of labelled degree-L−1 slice diagrams, the degree-preserving join and detach, the ordered cyclic transfer including width two, and the nonzero eigenvector at the first root in Eq. (5.21). The Tutte-to-Potts conversion uses Eqs. (1.12) and (1.16)–(1.18). The adjacent source assertions for y and the honeycomb x² eigenvalue have distinct coordinates.",
+  "source_digest": "bd2a2250706c6d6b31839c0ba92d80fdc6f8e6c26b7869be84db736bc3d481ce",
+  "target_id": "proposition"
+}
