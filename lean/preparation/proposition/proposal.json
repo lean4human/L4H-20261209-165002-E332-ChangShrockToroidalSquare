@@ -1,0 +1,106 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For every integer width $L\\ge 2$",
+      "id": "width",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (L : ℕ) (hL : 2 ≤ L),\n    letI : NeZero L := ⟨by omega⟩",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "With independent indeterminates $q,v$ over $\\mathbb{Z}$",
+      "id": "coefficients",
+      "lean_fragment": "/-- The two independent Potts indeterminates. -/\nabbrev ChangShrockSquare.Coeff := MvPolynomial (Fin 2) ℤ\n\nnoncomputable def ChangShrockSquare.q : ChangShrockSquare.Coeff := MvPolynomial.X 0\nnoncomputable def ChangShrockSquare.v : ChangShrockSquare.Coeff := MvPolynomial.X 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The slice has sites $1,\\ldots,L$ with indices taken modulo $L$. In the degree-$L-1$ basis, the $L-1$ marked blocks carry distinct labels, and all permutations of those labels are included. A basis diagram has either $L$ singleton blocks with one unmarked singleton, or one marked block joining two cyclically adjacent sites and $L-2$ marked singleton blocks.",
+      "id": "labelled-basis",
+      "lean_fragment": "/-- Cyclic adjacency on the transverse slice. -/\ndef ChangShrockSquare.Adjacent {L : ℕ} (i j : Fin L) : Prop :=\n  (i.val + 1) % L = j.val ∨ (j.val + 1) % L = i.val\n\n/-- The degree-(L-1) slice diagrams. The symbol 0 labels an unmarked singleton.\nA diagram has either all singletons or one marked double block on adjacent sites. -/\ndef ChangShrockSquare.Native (L : ℕ) [NeZero L] (f : Fin L → Fin L) : Prop :=\n  (∃ σ : Equiv.Perm (Fin L), f = σ) ∨\n  ∃ (σ : Equiv.Perm (Fin L)) (i j : Fin L),\n    i ≠ j ∧ ChangShrockSquare.Adjacent i j ∧ σ i = 0 ∧\n      f = Function.update (σ : Fin L → Fin L) i (σ j)\n\nabbrev ChangShrockSquare.State (L : ℕ) [NeZero L] := {f : Fin L → Fin L // ChangShrockSquare.Native L f}\nabbrev ChangShrockSquare.Space (L : ℕ) [NeZero L] := ChangShrockSquare.State L →₀ ChangShrockSquare.Coeff",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $J_{i,i+1}$ join the blocks meeting sites $i$ and $i+1$. Joining distinct marked blocks gives zero in this degree. Let $D_i$ detach site $i$. Detaching from a marked double block leaves the remaining marked singleton and a new unmarked singleton. Closing an unmarked singleton contributes $q$, and losing a marked block gives zero. The matrix acts on the free module with this basis, using Eq. (2.34) and Eq. (2.35).",
+      "id": "join-and-detach",
+      "lean_fragment": "/-- Diagrams outside this degree block contribute zero. -/\nnoncomputable def ChangShrockSquare.ket {L : ℕ} [NeZero L] (f : Fin L → Fin L) : ChangShrockSquare.Space L :=\n  open Classical in\n  if h : ChangShrockSquare.Native L f then Finsupp.single ⟨f, h⟩ 1 else 0\n\n/-- Join two current components in the degree-(L-1) block. -/\nnoncomputable def ChangShrockSquare.join {L : ℕ} [NeZero L] (i j : Fin L) :\n    Module.End ChangShrockSquare.Coeff (ChangShrockSquare.Space L) :=\n  Finsupp.linearCombination ChangShrockSquare.Coeff fun s =>\n    if s.val i = s.val j then Finsupp.single s 1\n    else if s.val i = 0 then ChangShrockSquare.ket (Function.update s.val i (s.val j))\n    else if s.val j = 0 then ChangShrockSquare.ket (Function.update s.val j (s.val i))\n    else 0\n\n/-- Detach a site. Closing an unmarked singleton gives a factor of q.\nLosing a marked block contributes zero. -/\nnoncomputable def ChangShrockSquare.detach {L : ℕ} [NeZero L] (i : Fin L) :\n    Module.End ChangShrockSquare.Coeff (ChangShrockSquare.Space L) :=\n  Finsupp.linearCombination ChangShrockSquare.Coeff fun s =>\n    if s.val i = 0 then ChangShrockSquare.q • Finsupp.single s 1\n    else if ∃ j, j ≠ i ∧ s.val j = s.val i then ChangShrockSquare.ket (Function.update s.val i 0)\n    else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\nH=\\prod_{i=1}^{L}(I+vJ_{i,i+1}),\\qquad\nV=\\prod_{i=1}^{L}(vI+D_i),\\qquad T_{Z,\\mathrm{sq},L,L-1}=VH.\n$$\n\nThe transverse product includes the bond from $L$ to $1$. At $L=2$ the two parallel transverse bonds are both included.",
+      "id": "transfer",
+      "lean_fragment": "/-- The longitudinal product in Eq. (2.34). -/\nnoncomputable def ChangShrockSquare.vertical (L : ℕ) [NeZero L] :\n    Module.End ChangShrockSquare.Coeff (ChangShrockSquare.Space L) :=\n  (List.ofFn fun i : Fin L =>\n    ChangShrockSquare.v • (1 : Module.End ChangShrockSquare.Coeff (ChangShrockSquare.Space L)) +\n      ChangShrockSquare.detach i).prod\n\n/-- The square transverse product in Eq. (2.34) uses every cyclic bond,\nincluding both parallel bonds at width two. -/\nnoncomputable def ChangShrockSquare.horizontal (L : ℕ) [NeZero L] :\n    Module.End ChangShrockSquare.Coeff (ChangShrockSquare.Space L) :=\n  (List.ofFn fun i : Fin L =>\n    (1 : Module.End ChangShrockSquare.Coeff (ChangShrockSquare.Space L)) +\n      ChangShrockSquare.v • ChangShrockSquare.join i (Fin.ofNat L (i.val + 1))).prod\n\n/-- The degree-(L-1) toroidal square transfer operator from Eq. (2.35). -/\nnoncomputable def ChangShrockSquare.transfer (L : ℕ) [NeZero L] :\n    Module.End ChangShrockSquare.Coeff (ChangShrockSquare.Space L) :=\n  ChangShrockSquare.vertical L * ChangShrockSquare.horizontal L",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every integer width $L\\ge 2$, let $T_{Z,\\mathrm{sq},L,L-1}$ be the degree-$L-1$ Potts transfer matrix for the square-lattice strip with toroidal boundary conditions. With independent indeterminates $q,v$ over $\\mathbb{Z}$, prove that there is a nonzero vector $w$ in the degree-$L-1$ state module over $\\mathbb{Z}[q,v]$ such that\n\n$$\nT_{Z,\\mathrm{sq},L,L-1}w = v^{L-1}(v+q)w.\n$$\n\nThe eigenvalue in the paper's Tutte normalization is $x=1+q/v$.",
+      "id": "eigenvalue",
+      "lean_fragment": "/-- Chang–Shrock, arXiv:cond-mat/0506274v1, §V.C, Eq. (5.18) in the Potts form (5.21). -/\ndef wishpool_target_prop : Prop :=\n  ∀ (L : ℕ) (hL : 2 ≤ L),\n    letI : NeZero L := ⟨by omega⟩\n    ∃ w : ChangShrockSquare.Space L, w ≠ 0 ∧\n      ChangShrockSquare.transfer L w =\n        (ChangShrockSquare.v ^ (L - 1) * (ChangShrockSquare.v + ChangShrockSquare.q)) • w",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-e862d2a388156190b7959ca67176effb33a6fb71",
+  "reading": {
+    "en": {
+      "contribution": "The target expresses the positive eigenvalue assertion as a nonzero polynomial eigenvector for the native labelled degree-(L−1) transfer block. The cyclic seam and the two transverse bonds at width two are included.",
+      "credit": "Shu-Chiuan Chang and Robert Shrock identified the eigenvalue in their finite-width calculations and stated the universal square-strip conjecture in §V.C of arXiv:cond-mat/0506274v1 (2005). The all-width Lean proof is credited separately to TrureTuring.",
+      "motivation": "In Eq. (1.5), powers of the transfer eigenvalues encode the dependence of the toroidal Potts partition function on strip length. The conjecture identifies an eigenvalue uniformly across square-strip widths.",
+      "statement": "For every integer width $L\\ge 2$, let $T_{Z,\\mathrm{sq},L,L-1}$ be the degree-$L-1$ Potts transfer matrix for the square-lattice strip with toroidal boundary conditions. With independent indeterminates $q,v$ over $\\mathbb{Z}$, prove that there is a nonzero vector $w$ in the degree-$L-1$ state module over $\\mathbb{Z}[q,v]$ such that\n\n$$\nT_{Z,\\mathrm{sq},L,L-1}w = v^{L-1}(v+q)w.\n$$\n\nThe eigenvalue in the paper's Tutte normalization is $x=1+q/v$.",
+      "title": "Chang–Shrock conjecture on the degree-(L−1) eigenvalue for toroidal square-lattice strips"
+    },
+    "zh": {
+      "contribution": "Lean 陈述要求在保留全部标记排列的第 L−1 阶原生状态模中找到非零多项式特征向量，横向乘积包含周期接缝和宽度二的两条横向键。",
+      "credit": "Shu-Chiuan Chang 和 Robert Shrock 在 2005 年预印本 arXiv:cond-mat/0506274v1 的 §V.C 从有限宽度的计算提出全宽度方格猜想。全宽度的 Lean 解答归于 TrureTuring。",
+      "motivation": "原论文式 (1.5) 用转移矩阵特征值的幂表示环面 Potts 配分函数对条带长度的依赖。该猜想统一确定各个方格条带宽度下的一个特征值。",
+      "statement": "对每个整数宽度 $L\\ge 2$，设 $T_{Z,\\mathrm{sq},L,L-1}$ 为具有环面边界条件的方格条带的第 $L-1$ 阶 Potts 转移矩阵。令 $q,v$ 为整数环上的两个独立不定元。证明在 $\\mathbb{Z}[q,v]$ 上的第 $L-1$ 阶状态模中，存在非零向量 $w$ 满足\n\n$$\nT_{Z,\\mathrm{sq},L,L-1}w = v^{L-1}(v+q)w.\n$$\n\n该特征值在原文的 Tutte 归一化下是 $x=1+q/v$。",
+      "title": "Chang–Shrock 关于环面方格条带第 L−1 阶转移矩阵特征值的猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-165002-E332-ChangShrockToroidalSquare",
+  "review_scope": {
+    "boundary_cases": "The wraparound bond appears once for each cyclic successor and gives two parallel factors at width two, as in §VI.A. The normalized Tutte description uses v in the denominator while the Potts target is polynomial.",
+    "correspondence": {
+      "conclusion": "For every width there is a nonzero vector w with T(w) = v^(L−1)(v+q) times w, the Potts normalization given by the first line of Eq. (5.21).",
+      "correspondence": "Changing from one-based to zero-based cyclic sites preserves the labelled basis and every join and detach. The Tutte-to-Potts factor v^L converts the eigenvalue x to the polynomial scalar in the target.",
+      "definitions": "The labelled slice partitions in §II are represented by finite functions. Two formal polynomial variables and the join and detach maps define the native endomorphism VH of Eqs. (2.34)–(2.35).",
+      "hypotheses": "Section V uses natural widths L_y at least two. The formal parameters are independent, and the square strip is periodic across the slice.",
+      "reviewer": "site-review-QdGBt00Dc_O-ZOwO0d6ENS42Xloybr_4cBpfkI9yPXw",
+      "scope": "The target concerns the square-lattice x eigenvalue of Eq. (5.18). The honeycomb x² conjecture and the second square eigenvalue y have their own source coordinates.",
+      "source_statement": "The conjecture after Eq. (5.18) in Chang and Shrock’s §V.C asserts the occurrence of the eigenvalue x in the degree L_y−1 block of every toroidal square strip."
+    },
+    "dependencies": "The target uses Mathlib finite permutations, polynomial coefficients, finitely supported functions and finite products. The later proof reference pins the separate TrureTuring square theorem.",
+    "domains": "Widths are natural numbers at least two, sites form Fin L, and the free module on labelled diagrams has coefficient ring ℤ[q,v].",
+    "nonvacuity": "Width two has native diagrams given by Eq. (2.16), and the theorem requires a genuinely nonzero vector in the corresponding free module at each admissible width.",
+    "preparer": "site-publication-e862d2a388156190b7959ca67176effb33a6fb71",
+    "reviewer": "site-review-QdGBt00Dc_O-ZOwO0d6ENS42Xloybr_4cBpfkI9yPXw",
+    "source_sha256": "bd2a2250706c6d6b31839c0ba92d80fdc6f8e6c26b7869be84db736bc3d481ce",
+    "target_digest": "817ab2fa5bb34194e772665162d847fb3184313ad7aff48a84c15c8b8ecce044"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Shu-Chiuan Chang",
+      "Robert Shrock"
+    ],
+    "locator": "arXiv:cond-mat/0506274v1, §V.C, p. 32, Eq. (5.18) and the conjecture immediately after it. Eq. (5.21), first line, gives its Potts form.",
+    "path": "README.md",
+    "prior_credit": "Chang and Shrock found this eigenvalue in the square-strip widths they computed and conjectured that it occurs at every width.",
+    "revision": "e862d2a388156190b7959ca67176effb33a6fb71",
+    "sha256": "bd2a2250706c6d6b31839c0ba92d80fdc6f8e6c26b7869be84db736bc3d481ce"
+  },
+  "source_digest": "bd2a2250706c6d6b31839c0ba92d80fdc6f8e6c26b7869be84db736bc3d481ce",
+  "sources": {
+    "README.md": {
+      "sha256": "bd2a2250706c6d6b31839c0ba92d80fdc6f8e6c26b7869be84db736bc3d481ce"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.GroupTheory.Perm.Sign\nimport Mathlib.Algebra.MvPolynomial.Basic\nimport Mathlib.Algebra.BigOperators.Fin\n\n/-- The two independent Potts indeterminates. -/\nabbrev ChangShrockSquare.Coeff := MvPolynomial (Fin 2) ℤ\n\nnoncomputable def ChangShrockSquare.q : ChangShrockSquare.Coeff := MvPolynomial.X 0\nnoncomputable def ChangShrockSquare.v : ChangShrockSquare.Coeff := MvPolynomial.X 1\n\n/-- Cyclic adjacency on the transverse slice. -/\ndef ChangShrockSquare.Adjacent {L : ℕ} (i j : Fin L) : Prop :=\n  (i.val + 1) % L = j.val ∨ (j.val + 1) % L = i.val\n\n/-- The degree-(L-1) slice diagrams. The symbol 0 labels an unmarked singleton.\nA diagram has either all singletons or one marked double block on adjacent sites. -/\ndef ChangShrockSquare.Native (L : ℕ) [NeZero L] (f : Fin L → Fin L) : Prop :=\n  (∃ σ : Equiv.Perm (Fin L), f = σ) ∨\n  ∃ (σ : Equiv.Perm (Fin L)) (i j : Fin L),\n    i ≠ j ∧ ChangShrockSquare.Adjacent i j ∧ σ i = 0 ∧\n      f = Function.update (σ : Fin L → Fin L) i (σ j)\n\nabbrev ChangShrockSquare.State (L : ℕ) [NeZero L] := {f : Fin L → Fin L // ChangShrockSquare.Native L f}\nabbrev ChangShrockSquare.Space (L : ℕ) [NeZero L] := ChangShrockSquare.State L →₀ ChangShrockSquare.Coeff\n\n/-- Diagrams outside this degree block contribute zero. -/\nnoncomputable def ChangShrockSquare.ket {L : ℕ} [NeZero L] (f : Fin L → Fin L) : ChangShrockSquare.Space L :=\n  open Classical in\n  if h : ChangShrockSquare.Native L f then Finsupp.single ⟨f, h⟩ 1 else 0\n\n/-- Join two current components in the degree-(L-1) block. -/\nnoncomputable def ChangShrockSquare.join {L : ℕ} [NeZero L] (i j : Fin L) :\n    Module.End ChangShrockSquare.Coeff (ChangShrockSquare.Space L) :=\n  Finsupp.linearCombination ChangShrockSquare.Coeff fun s =>\n    if s.val i = s.val j then Finsupp.single s 1\n    else if s.val i = 0 then ChangShrockSquare.ket (Function.update s.val i (s.val j))\n    else if s.val j = 0 then ChangShrockSquare.ket (Function.update s.val j (s.val i))\n    else 0\n\n/-- Detach a site. Closing an unmarked singleton gives a factor of q.\nLosing a marked block contributes zero. -/\nnoncomputable def ChangShrockSquare.detach {L : ℕ} [NeZero L] (i : Fin L) :\n    Module.End ChangShrockSquare.Coeff (ChangShrockSquare.Space L) :=\n  Finsupp.linearCombination ChangShrockSquare.Coeff fun s =>\n    if s.val i = 0 then ChangShrockSquare.q • Finsupp.single s 1\n    else if ∃ j, j ≠ i ∧ s.val j = s.val i then ChangShrockSquare.ket (Function.update s.val i 0)\n    else 0\n\n/-- The longitudinal product in Eq. (2.34). -/\nnoncomputable def ChangShrockSquare.vertical (L : ℕ) [NeZero L] :\n    Module.End ChangShrockSquare.Coeff (ChangShrockSquare.Space L) :=\n  (List.ofFn fun i : Fin L =>\n    ChangShrockSquare.v • (1 : Module.End ChangShrockSquare.Coeff (ChangShrockSquare.Space L)) +\n      ChangShrockSquare.detach i).prod\n\n/-- The square transverse product in Eq. (2.34) uses every cyclic bond,\nincluding both parallel bonds at width two. -/\nnoncomputable def ChangShrockSquare.horizontal (L : ℕ) [NeZero L] :\n    Module.End ChangShrockSquare.Coeff (ChangShrockSquare.Space L) :=\n  (List.ofFn fun i : Fin L =>\n    (1 : Module.End ChangShrockSquare.Coeff (ChangShrockSquare.Space L)) +\n      ChangShrockSquare.v • ChangShrockSquare.join i (Fin.ofNat L (i.val + 1))).prod\n\n/-- The degree-(L-1) toroidal square transfer operator from Eq. (2.35). -/\nnoncomputable def ChangShrockSquare.transfer (L : ℕ) [NeZero L] :\n    Module.End ChangShrockSquare.Coeff (ChangShrockSquare.Space L) :=\n  ChangShrockSquare.vertical L * ChangShrockSquare.horizontal L\n\n/-- Chang–Shrock, arXiv:cond-mat/0506274v1, §V.C, Eq. (5.18) in the Potts form (5.21). -/\ndef wishpool_target_prop : Prop :=\n  ∀ (L : ℕ) (hL : 2 ≤ L),\n    letI : NeZero L := ⟨by omega⟩\n    ∃ w : ChangShrockSquare.Space L, w ≠ 0 ∧\n      ChangShrockSquare.transfer L w =\n        (ChangShrockSquare.v ^ (L - 1) * (ChangShrockSquare.v + ChangShrockSquare.q)) • w\n",
+    "state": "preparing",
+    "target_digest": "817ab2fa5bb34194e772665162d847fb3184313ad7aff48a84c15c8b8ecce044"
+  },
+  "target_id": "proposition"
+}

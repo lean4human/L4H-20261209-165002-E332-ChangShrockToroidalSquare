@@ -24,6 +24,30 @@
           "value": "这个等式确定了任意宽度的环面方格条带在第 $L-1$ 阶矩阵块中的一个特征值。式 (1.5) 用各块特征值的幂表示配分函数对条带长度的依赖。"
         }
       },
+      "review": {
+        "boundary_cases": "The wraparound bond appears once for each cyclic successor and gives two parallel factors at width two, as in §VI.A. The normalized Tutte description uses v in the denominator while the Potts target is polynomial.",
+        "correspondence": {
+          "conclusion": "For every width there is a nonzero vector w with T(w) = v^(L−1)(v+q) times w, the Potts normalization given by the first line of Eq. (5.21).",
+          "correspondence": "Changing from one-based to zero-based cyclic sites preserves the labelled basis and every join and detach. The Tutte-to-Potts factor v^L converts the eigenvalue x to the polynomial scalar in the target.",
+          "definitions": "The labelled slice partitions in §II are represented by finite functions. Two formal polynomial variables and the join and detach maps define the native endomorphism VH of Eqs. (2.34)–(2.35).",
+          "hypotheses": "Section V uses natural widths L_y at least two. The formal parameters are independent, and the square strip is periodic across the slice.",
+          "reviewer": "site-review-QdGBt00Dc_O-ZOwO0d6ENS42Xloybr_4cBpfkI9yPXw",
+          "scope": "The target concerns the square-lattice x eigenvalue of Eq. (5.18). The honeycomb x² conjecture and the second square eigenvalue y have their own source coordinates.",
+          "source_statement": "The conjecture after Eq. (5.18) in Chang and Shrock’s §V.C asserts the occurrence of the eigenvalue x in the degree L_y−1 block of every toroidal square strip."
+        },
+        "dependencies": "The target uses Mathlib finite permutations, polynomial coefficients, finitely supported functions and finite products. The later proof reference pins the separate TrureTuring square theorem.",
+        "domains": "Widths are natural numbers at least two, sites form Fin L, and the free module on labelled diagrams has coefficient ring ℤ[q,v].",
+        "evidence": {
+          "audit_sha256": "16e5423cef2e688f327ef35f20525fa1dd866dd8b1fbbd2753c51d88ae7636b9",
+          "owner_pull_request": 1,
+          "proposal_sha256": "04f968b8ec56ede573f6e571c53baf13d65b80112e8e26f1c4e8a317e079fd97"
+        },
+        "nonvacuity": "Width two has native diagrams given by Eq. (2.16), and the theorem requires a genuinely nonzero vector in the corresponding free module at each admissible width.",
+        "preparer": "site-publication-e862d2a388156190b7959ca67176effb33a6fb71",
+        "reviewer": "site-review-QdGBt00Dc_O-ZOwO0d6ENS42Xloybr_4cBpfkI9yPXw",
+        "source_sha256": "bd2a2250706c6d6b31839c0ba92d80fdc6f8e6c26b7869be84db736bc3d481ce",
+        "target_digest": "817ab2fa5bb34194e772665162d847fb3184313ad7aff48a84c15c8b8ecce044"
+      },
       "source": {
         "authors": [
           "Shu-Chiuan Chang",
@@ -35,7 +59,7 @@
         "revision": "e862d2a388156190b7959ca67176effb33a6fb71",
         "sha256": "bd2a2250706c6d6b31839c0ba92d80fdc6f8e6c26b7869be84db736bc3d481ce"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "817ab2fa5bb34194e772665162d847fb3184313ad7aff48a84c15c8b8ecce044"
     }
   }
