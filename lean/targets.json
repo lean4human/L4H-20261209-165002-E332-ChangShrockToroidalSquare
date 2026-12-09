@@ -9,5 +9,34 @@
   "harness_revision": "7c4d354f939d2feac97eac7fb0ee0a1ef09fe091",
   "repository": "lean4human/L4H-20261209-165002-E332-ChangShrockToroidalSquare",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For every integer width $L\\ge 2$, let $T_{Z,\\mathrm{sq},L,L-1}$ be the degree-$L-1$ Potts transfer matrix for the square-lattice strip with toroidal boundary conditions. With independent indeterminates $q,v$ over $\\mathbb{Z}$, prove that there is a nonzero vector $w$ in the degree-$L-1$ state module over $\\mathbb{Z}[q,v]$ such that\n\n$$\nT_{Z,\\mathrm{sq},L,L-1}w = v^{L-1}(v+q)w.\n$$\n\nThe eigenvalue in the paper's Tutte normalization is $x=1+q/v$.",
+          "title": "Chang–Shrock conjecture on the degree-(L−1) eigenvalue for toroidal square-lattice strips",
+          "value": "The identity identifies a specific eigenvalue in the degree-$L-1$ block at every toroidal square-strip width. The length dependence of the partition function in Eq. (1.5) is expressed through powers of the block eigenvalues."
+        },
+        "zh": {
+          "statement": "对每个整数宽度 $L\\ge 2$，设 $T_{Z,\\mathrm{sq},L,L-1}$ 为具有环面边界条件的方格条带的第 $L-1$ 阶 Potts 转移矩阵。令 $q,v$ 为整数环上的两个独立不定元。证明在 $\\mathbb{Z}[q,v]$ 上的第 $L-1$ 阶状态模中，存在非零向量 $w$ 满足\n\n$$\nT_{Z,\\mathrm{sq},L,L-1}w = v^{L-1}(v+q)w.\n$$\n\n该特征值在原文的 Tutte 归一化下是 $x=1+q/v$。",
+          "title": "Chang–Shrock 关于环面方格条带第 L−1 阶转移矩阵特征值的猜想",
+          "value": "这个等式确定了任意宽度的环面方格条带在第 $L-1$ 阶矩阵块中的一个特征值。式 (1.5) 用各块特征值的幂表示配分函数对条带长度的依赖。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Shu-Chiuan Chang",
+          "Robert Shrock"
+        ],
+        "locator": "arXiv:cond-mat/0506274v1, §V.C, p. 32, Eq. (5.18) and the conjecture immediately after it. Eq. (5.21), first line, gives its Potts form.",
+        "path": "README.md",
+        "prior_credit": "Chang and Shrock found this eigenvalue in the square-strip widths they computed and conjectured that it occurs at every width.",
+        "revision": "e862d2a388156190b7959ca67176effb33a6fb71",
+        "sha256": "bd2a2250706c6d6b31839c0ba92d80fdc6f8e6c26b7869be84db736bc3d481ce"
+      },
+      "state": "preparing",
+      "target_digest": "817ab2fa5bb34194e772665162d847fb3184313ad7aff48a84c15c8b8ecce044"
+    }
+  }
 }
